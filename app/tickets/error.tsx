@@ -27,7 +27,7 @@ export default function TicketsError({
       </p>
       <div>
         <button type="button" onClick={handleRetry} disabled={pending}>
-          {pending ? 'Retrying…' : 'Try again'}
+          {pending ? 'Retrying…' : 'Try Again'}
         </button>
       </div>
     </div>

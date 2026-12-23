@@ -6,6 +6,7 @@ import { STATUS_OPTIONS } from '@/lib/statuses'
 import { getCurrentUser, getTickets } from '@/lib/tickets'
 import { SearchBox } from '@/components/SearchBox'
 import { TicketFilters } from '@/components/TicketFilters'
+import { TicketLoadError } from '@/components/TicketLoadError'
 import { TicketTable } from '@/components/TicketTable'
 
 const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value))
@@ -73,6 +74,9 @@ async function TicketList({
     if (err instanceof ApiError && err.status === 401) {
       const next = buildTicketsPath(resolvedParams)
       redirect(`/login?next=${encodeURIComponent(next)}`)
+    }
+    if (err instanceof ApiError) {
+      return <TicketLoadError />
     }
     throw err
   }
