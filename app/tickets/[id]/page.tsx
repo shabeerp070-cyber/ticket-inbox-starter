@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { ApiError } from '@/lib/api'
 import { getRelatedTickets, getTicket, parseTicketId } from '@/lib/tickets'
 import { StatusPill } from '@/components/StatusPill'
+import { TicketLoadError } from '@/components/TicketLoadError'
 
 export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -41,7 +42,10 @@ async function TicketDetailContent({ params }: { params: Promise<{ id: string }>
     if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
       notFound()
     }
-    // Rethrow 5xx / transient errors to app/tickets/[id]/error.tsx
+    if (err instanceof ApiError) {
+      return <TicketLoadError title="Could not load ticket" />
+    }
+    // Rethrow unexpected non-API errors to app/tickets/[id]/error.tsx
     throw err
   }
 
