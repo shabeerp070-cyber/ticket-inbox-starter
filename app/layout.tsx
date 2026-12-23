@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { io } from 'next/cache'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { logoutAction } from '@/app/login/actions'
@@ -53,6 +54,7 @@ async function CategoryList() {
 }
 
 async function SignedInUser() {
+  await io()
   let user
   try {
     user = await getCurrentUser()
