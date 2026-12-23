@@ -17,6 +17,8 @@ export type Ticket = {
 
 export type TicketDetail = Ticket & { description: string }
 
+export type TicketSummary = Pick<Ticket, 'id' | 'title' | 'status'>
+
 export type TicketPage = { items: Ticket[]; nextCursor: number | null }
 
 export type User = { id: number; email: string; name: string; role: 'agent' | 'viewer'; team: string }

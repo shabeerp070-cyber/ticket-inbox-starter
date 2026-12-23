@@ -1,5 +1,5 @@
 import { ApiError, STATUS_OPTIONS, api } from './api'
-import type { Category, TicketDetail, TicketPage, User } from './types'
+import type { Category, TicketDetail, TicketPage, TicketSummary, User } from './types'
 
 const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value))
 
@@ -56,6 +56,18 @@ export async function getTicket(id: number) {
   }
 
   return ticket
+}
+
+export async function getRelatedTickets(id: number): Promise<TicketSummary[]> {
+  const validId = parseTicketId(id)
+  if (validId === null) {
+    throw new ApiError(404, 'not_found', 'Ticket not found.')
+  }
+
+  const data = await api<{ items: TicketSummary[] }>(`/tickets/${validId}/related`, {
+    cache: 'no-store',
+  })
+  return Array.isArray(data?.items) ? data.items : []
 }
 
 export async function getCategories() {
