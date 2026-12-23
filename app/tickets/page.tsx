@@ -1,3 +1,4 @@
+import { io } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { ApiError } from '@/lib/api'
@@ -54,6 +55,7 @@ async function TicketList({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
+  await io()
   const resolvedParams = await searchParams
   const rawStatus = getSingleParam(resolvedParams.status)
   const status = rawStatus && VALID_STATUSES.has(rawStatus) ? rawStatus : undefined

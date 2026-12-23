@@ -1,3 +1,4 @@
+import { io } from 'next/cache'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -23,6 +24,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
 }
 
 async function TicketDetailContent({ params }: { params: Promise<{ id: string }> }) {
+  await io()
   const { id } = await params
   const ticketId = parseTicketId(id)
   if (ticketId === null) {
