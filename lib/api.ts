@@ -19,6 +19,7 @@ export class ApiError extends Error {
 
 type ApiOptions = RequestInit & {
   auth?: boolean
+  token?: string
 }
 
 export async function api<T>(path: string, init: ApiOptions = {}): Promise<T> {
@@ -26,14 +27,14 @@ export async function api<T>(path: string, init: ApiOptions = {}): Promise<T> {
     throw new Error('lib/api.ts is server-only and cannot be used in client components.')
   }
 
-  const { auth = true, headers: initHeaders, ...rest } = init
+  const { auth = true, token: explicitToken, headers: initHeaders, ...rest } = init
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     ...(initHeaders as Record<string, string> | undefined),
   }
 
   if (auth) {
-    const token = await getAccessToken()
+    const token = explicitToken ?? (await getAccessToken())
     if (!token) {
       throw new ApiError(401, 'missing_token', 'Authentication required.')
     }

@@ -18,6 +18,14 @@ export function InboxBadge() {
 
     let active = true
     let inFlight: AbortController | null = null
+    let timer: number | null = null
+
+    function stopPolling() {
+      if (timer !== null) {
+        window.clearInterval(timer)
+        timer = null
+      }
+    }
 
     async function load() {
       if (inFlight) return
@@ -31,7 +39,10 @@ export function InboxBadge() {
         })
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) {
-            if (active && !controller.signal.aborted) setOpen(null)
+            if (active && !controller.signal.aborted) {
+              setOpen(null)
+              stopPolling()
+            }
           }
           return
         }
@@ -50,13 +61,13 @@ export function InboxBadge() {
     }
 
     void load()
-    const timer = window.setInterval(() => {
+    timer = window.setInterval(() => {
       void load()
     }, POLL_INTERVAL_MS)
 
     return () => {
       active = false
-      window.clearInterval(timer)
+      stopPolling()
       inFlight?.abort()
     }
   }, [pathname])
